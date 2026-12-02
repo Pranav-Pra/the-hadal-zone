@@ -17,6 +17,7 @@ public class Sonar : MonoBehaviour
     private List<int> generatedPattern;
     private List<PatternCords> translatedPattern;
     private List<GameObject> spawnedIndicators = new List<GameObject>();
+    private List<GameObject> clickedIndicators = new List<GameObject>();
 
 
     [Header("Sonar Game Object References and Values")]
@@ -56,6 +57,7 @@ public class Sonar : MonoBehaviour
 
     void Awake()
     {
+        FindFirstObjectByType<CloseButton>().SetButton(-255f, 55f);
         initialDetectorRotation = detector.transform.localRotation;
         stageCount = stageCountVal;
         amount = amountVal;
@@ -175,7 +177,8 @@ public class Sonar : MonoBehaviour
 
                 GameObject test = Instantiate(correctPrefab, detector.transform.parent);
                 test.transform.localPosition = offset;
-                spawnedIndicators.Add(test);
+                clickedIndicators.Add(test);
+                detector.transform.SetAsLastSibling();
 
                 bool patternComplete = true;
                 foreach (PatternCords patternCord in translatedPattern)
@@ -202,8 +205,11 @@ public class Sonar : MonoBehaviour
     // Exits the puzzle and resets it to its initial state
     public void ResetPuzzle()
     {
+        rescanCount = 3;
+        rescanText.text = "Rescans: " + rescanCount;
         StopAllCoroutines();
         ClearIndicators();
+        ClearClickedIndicators();
         displayingPuzzle = false;
         puzzleGenerated = false;
         puzzleDisplayed = false;
@@ -230,7 +236,6 @@ public class Sonar : MonoBehaviour
                 {
                     PatternCords cord = translatedPattern[i];
                     cord.displayed = false;
-                    cord.clicked = false;
                     translatedPattern[i] = cord;
                 }
             }
@@ -247,7 +252,7 @@ public class Sonar : MonoBehaviour
         }
         if(rescanCount == 0)
         {
-            rescanText.text = "Out of Rescans.";
+            rescanText.text = "No Rescans.";
         }
     }
 
@@ -372,6 +377,7 @@ public class Sonar : MonoBehaviour
         GameObject test = Instantiate(testPrefab, detector.transform.parent);
         test.transform.localPosition = offset;
         spawnedIndicators.Add(test);
+        detector.transform.SetAsLastSibling();
 
                 /*
                 // Spawn under the Visual object so the particle sits on top of the Radar piece
@@ -409,6 +415,18 @@ public class Sonar : MonoBehaviour
         spawnedIndicators.Clear();
     }
 
+    private void ClearClickedIndicators()
+    {
+        foreach (GameObject indicator in clickedIndicators)
+        {
+            if (indicator != null)
+            {
+                Destroy(indicator);
+            }
+        }
+        clickedIndicators.Clear();
+    }
+
     private void CompleteStage()
     {
         stageCount -= 1;
@@ -420,6 +438,7 @@ public class Sonar : MonoBehaviour
         {
             amount += 2;
             ClearIndicators();
+            ClearClickedIndicators();
             displayingPuzzle = false;
             puzzleGenerated = false;
             puzzleDisplayed = false;

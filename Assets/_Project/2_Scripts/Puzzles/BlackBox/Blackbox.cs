@@ -25,6 +25,7 @@ public class Blackbox : MonoBehaviour
 
     void Start()
     {
+        FindFirstObjectByType<CloseButton>().SetButton(-205f, -30f);
         obstacles = new List<GameObject>();
         startPosition = player.anchoredPosition;
         // Make the Key that is being solved for
@@ -40,6 +41,11 @@ public class Blackbox : MonoBehaviour
     
     void Update()
     {
+        if (viewSwitcher.GetCharge() <= 0)
+        {
+            ExitPuzzle();
+            return;
+        }
         foreach (GameObject obstacle in obstacles)
         {
             if(IsOverlapping(player.GetComponent<RectTransform>(), obstacle.GetComponent<RectTransform>()))
@@ -138,7 +144,7 @@ public class Blackbox : MonoBehaviour
             player.position = pos;
         }
         WrapPlayerVertically();
-        if (keyboard.spaceKey.wasPressedThisFrame && !isDashing)
+        if (Mouse.current.rightButton.wasPressedThisFrame && !isDashing)
         {
             Vector2 targetPosition = player.anchoredPosition;
             targetPosition.x += 75;
@@ -201,5 +207,17 @@ public class Blackbox : MonoBehaviour
     void SolveBlackBox()
     {
         Debug.Log("You Win!");
+    }
+
+    void ExitPuzzle()
+    {
+        
+        StopAllCoroutines();
+        isDashing = false;
+
+        CloseButton closeButton = FindFirstObjectByType<CloseButton>();
+        if (closeButton == null) return;
+        UnityEngine.UI.Button button = closeButton.GetComponentInChildren<UnityEngine.UI.Button>(true);
+        if (button != null) button.onClick.Invoke();
     }
 }
