@@ -20,6 +20,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/1_Scenes/Hadal.unity
     guid: 1b6af725a7dd2408c993227bc8bc1fbe
+  - enabled: 1
+    path: Assets/_Project/1_Scenes/EndScene.unity
+    guid: 76fe022d2395842abad18c517a5c2028
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

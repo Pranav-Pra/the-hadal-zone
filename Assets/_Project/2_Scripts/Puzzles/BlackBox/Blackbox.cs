@@ -261,4 +261,9 @@ public class Blackbox : MonoBehaviour
         UnityEngine.UI.Button button = closeButton.GetComponentInChildren<UnityEngine.UI.Button>(true);
         if (button != null) button.onClick.Invoke();
     }
+
+    void OnDisable()
+    {
+        isDashing = false;
+    }
 }

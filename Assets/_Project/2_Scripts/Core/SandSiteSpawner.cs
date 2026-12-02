@@ -3,6 +3,7 @@ using System.Collections;          // NEW (rise coroutine)
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;              // NEW (reveal button)
+using TMPro;                       // NEW (Detect/Place label)
 
 public enum SandItemType { PuzzleStarter, JumpScare, Algae }
 
@@ -132,6 +133,12 @@ public class SandSiteSpawner : MonoBehaviour
 
     [SerializeField] PuzzleCompletion puzzleComplete;
 
+    // NEW
+    [Header("Landmine")]
+    [Tooltip("While the robot is at the blackbox coordinates, the Detect button turns into Place.")]
+    [SerializeField] LandmineTarget landmineTarget;
+    [SerializeField] string placeLabel = "PLACE";
+
     public IReadOnlyList<SandSite> Sites => sites;
     public float SonarRadius => sonarRadius;
     public Vector3 AreaCenter => areaCenter;
@@ -155,6 +162,12 @@ public class SandSiteSpawner : MonoBehaviour
     Collider[] puzzleColliders;
     AudioSource audioSource;
 
+    // NEW: button label, so it can switch between Detect and Place
+    TMP_Text revealLabelTMP;
+    Text revealLabelLegacy;
+    string detectLabel;
+    bool showingPlace;
+
     void Awake()
     {
         audioSource = gameObject.AddComponent<AudioSource>();
@@ -165,7 +178,29 @@ public class SandSiteSpawner : MonoBehaviour
         {
             revealButton.onClick.AddListener(OnRevealClicked);
             revealButton.gameObject.SetActive(false);
+
+            // NEW: remember the button's own text ("Detect") so it can be put back
+            revealLabelTMP = revealButton.GetComponentInChildren<TMP_Text>(true);
+            if (revealLabelTMP != null) detectLabel = revealLabelTMP.text;
+            else
+            {
+                revealLabelLegacy = revealButton.GetComponentInChildren<Text>(true);
+                if (revealLabelLegacy != null) detectLabel = revealLabelLegacy.text;
+            }
         }
+    }
+
+    // NEW: is the robot standing at the blackbox coordinates (and the landmine not placed yet)?
+    bool InPlaceZone => landmineTarget != null && robot != null && landmineTarget.CanPlaceAt(robot.position);
+
+    // NEW: swap the button text between Detect and Place (only when it changes)
+    void SetPlaceLabel(bool place)
+    {
+        if (place == showingPlace) return;
+        showingPlace = place;
+        string text = place ? placeLabel : detectLabel;
+        if (revealLabelTMP != null) revealLabelTMP.text = text;
+        else if (revealLabelLegacy != null) revealLabelLegacy.text = text;
     }
 
     // Placement limits, shared by first generation and respawns
@@ -195,12 +230,17 @@ public class SandSiteSpawner : MonoBehaviour
             else if (!inSite && siteMusic.isPlaying) siteMusic.Stop();
         }
 
-        if (puzzleObject == null) return;
+        // NEW: at the blackbox coordinates the same button says Place instead of Detect
+        bool inPlaceZone = InPlaceZone;
+        SetPlaceLabel(inPlaceZone);
 
-        // Button shows anywhere inside a circle that hasn't been dug up yet
-        bool showButton = detectUnlocked && here != null && !here.revealed;
+        // CHANGED: moved above the puzzleObject check, because the puzzle object is gone by the end.
+        // Button shows anywhere inside a circle that hasn't been dug up yet, or in the place zone.
+        bool showButton = detectUnlocked && (inPlaceZone || (here != null && !here.revealed));
         if (revealButton != null && revealButton.gameObject.activeSelf != showButton)
             revealButton.gameObject.SetActive(showButton);
+
+        if (puzzleObject == null) return;
 
         if (waitingForClear && !CollidersOverlapDetector())
         {
@@ -212,6 +252,14 @@ public class SandSiteSpawner : MonoBehaviour
     // Success only if the detector box is actually touching the buried object's collider
     void OnRevealClicked()
     {
+        // NEW: Place takes priority. LandmineTarget drops the mine and loads EndScene.
+        if (InPlaceZone)
+        {
+            landmineTarget.Place();
+            if (revealButton != null) revealButton.gameObject.SetActive(false);
+            return;
+        }
+
         if (buried && CollidersOverlapDetector())
         {
             PlayClip(successClip);
@@ -352,6 +400,21 @@ public class SandSiteSpawner : MonoBehaviour
         buried = waitingForClear = false;          // NEW
         if (revealButton != null) revealButton.gameObject.SetActive(false);   // NEW
         if (puzzleObject != null) puzzleObject.gameObject.SetActive(false);
+    }
+
+    /// <summary>
+    /// NEW: a random spot on the sand where a whole search circle would fit: inside the sonar range,
+    /// outside the exclusion zone, clear of every existing circle, not too steep.
+    /// Same rules as the puzzle object's circles. Used for the landmine target.
+    /// </summary>
+    public bool TryPickFreeSpot(out Vector3 point)
+    {
+        if (rng == null) rng = seed == 0 ? new System.Random() : new System.Random(seed);
+        for (int attempt = 0; attempt < maxAttemptsPerSite; attempt++)
+            if (TryFindSpot(out point, out _, out _)) return true;
+
+        point = default;
+        return false;
     }
 
     void PlacePuzzleObject()
