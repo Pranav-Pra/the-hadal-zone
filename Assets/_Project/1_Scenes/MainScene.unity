@@ -420,6 +420,26 @@ PrefabInstance:
       propertyPath: m_BackGroundColor.r
       value: 0.015686275
       objectReference: {fileID: 0}
+    - target: {fileID: 5605451262541324851, guid: 1671a19e02412493e8587a1d0ad736af, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9396927
+      objectReference: {fileID: 0}
+    - target: {fileID: 5605451262541324851, guid: 1671a19e02412493e8587a1d0ad736af, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5605451262541324851, guid: 1671a19e02412493e8587a1d0ad736af, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5605451262541324851, guid: 1671a19e02412493e8587a1d0ad736af, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.3420201
+      objectReference: {fileID: 0}
+    - target: {fileID: 5605451262541324851, guid: 1671a19e02412493e8587a1d0ad736af, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: -40
+      objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 2188044545759501096, guid: 1671a19e02412493e8587a1d0ad736af, type: 3}
     m_RemovedGameObjects: []
