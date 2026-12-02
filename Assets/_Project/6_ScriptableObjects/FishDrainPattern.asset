@@ -16,9 +16,9 @@ MonoBehaviour:
   waveScrollSpeed: 0.5
   waveTiling: 0.8
   sparkSpeed: 0.45
-  speedUpPerHit: 1.22
+  speedUpPerHit: 1.5
   burstMultiplier: 6
-  burstDuration: 0.15
+  burstDuration: 0.5
   burstInterval: {x: 1.5, y: 3.5}
   zoneWidth: 0.08
   maxMisses: 2

@@ -13,3 +13,5 @@ MonoBehaviour:
   m_Name: PuzzleCompletion
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleCompletion
   sonar: 0
+  gps: 0
+  blackbox: 0

@@ -2379,7 +2379,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6052667534269507196
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2741,7 +2741,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &6427674895154197042
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2940,7 +2940,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -205, y: -30}
+  m_AnchoredPosition: {x: -209.20938, y: -34.727356}
   m_SizeDelta: {x: 30, y: 30}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &1256232335282140614
@@ -3514,11 +3514,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2105887078121922873, guid: 076371b477129408aa38a1f52475270e, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4347932681800713218, guid: 076371b477129408aa38a1f52475270e, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7156764203551939720, guid: 076371b477129408aa38a1f52475270e, type: 3}
       propertyPath: m_Name
@@ -3646,11 +3646,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2105887078121922873, guid: 076371b477129408aa38a1f52475270e, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4347932681800713218, guid: 076371b477129408aa38a1f52475270e, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7156764203551939720, guid: 076371b477129408aa38a1f52475270e, type: 3}
       propertyPath: m_Name
@@ -3790,11 +3790,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2105887078121922873, guid: 076371b477129408aa38a1f52475270e, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4347932681800713218, guid: 076371b477129408aa38a1f52475270e, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7156764203551939720, guid: 076371b477129408aa38a1f52475270e, type: 3}
       propertyPath: m_Name

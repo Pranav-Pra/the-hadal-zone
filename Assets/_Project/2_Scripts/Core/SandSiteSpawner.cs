@@ -130,6 +130,8 @@ public class SandSiteSpawner : MonoBehaviour
     [SerializeField] int maxAttemptsPerSite = 200;
     [SerializeField] int maxLayoutAttempts = 25;
 
+    [SerializeField] PuzzleCompletion puzzleComplete;
+
     public IReadOnlyList<SandSite> Sites => sites;
     public float SonarRadius => sonarRadius;
     public Vector3 AreaCenter => areaCenter;
@@ -174,6 +176,9 @@ public class SandSiteSpawner : MonoBehaviour
     void Start()
     {
         if (generateOnStart) Generate();
+        puzzleComplete.gps = false;
+        puzzleComplete.sonar = false;
+        puzzleComplete.blackbox = false;
     }
 
     // NEW: show the reveal button while the detector is over the buried object,

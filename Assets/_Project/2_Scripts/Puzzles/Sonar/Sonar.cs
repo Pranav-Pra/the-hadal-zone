@@ -53,11 +53,13 @@ public class Sonar : MonoBehaviour
 
     private int stageCount;
     private int amount;
+    private GameDirector director;
 
 
     void Awake()
     {
-        FindFirstObjectByType<CloseButton>().SetButton(-255f, 55f);
+        FindFirstObjectByType<CloseButton>().SetButton(-255f, -55f);
+        director = FindFirstObjectByType<GameDirector>();
         initialDetectorRotation = detector.transform.localRotation;
         stageCount = stageCountVal;
         amount = amountVal;
@@ -73,11 +75,12 @@ public class Sonar : MonoBehaviour
 
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
         {
-        Debug.Log($"Click. puzzleDisplayed={puzzleDisplayed}, pattern={(translatedPattern == null ? "null" : translatedPattern.Count.ToString())}");
+            Debug.Log($"Click. puzzleDisplayed={puzzleDisplayed}, pattern={(translatedPattern == null ? "null" : translatedPattern.Count.ToString())}");
         }
 
 
-        if (puzzleDisplayed && acceptingInput && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        bool messageUp = director != null && director.IsShowingMessage;
+        if (puzzleDisplayed && acceptingInput && !messageUp && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
         {
             CheckMousePos(Mouse.current.position.ReadValue());
         }

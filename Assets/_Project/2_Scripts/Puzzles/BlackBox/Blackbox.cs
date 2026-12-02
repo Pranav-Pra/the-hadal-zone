@@ -15,17 +15,24 @@ public class Blackbox : MonoBehaviour
 
     [SerializeField] List<String> keys;
     [SerializeField] TextScrambler textScrambler;
-    
+
     [SerializeField] float playerSpeed;
     [SerializeField] float obstacleSpeed;
+
+    [Tooltip("How many times the player must reach the end (without getting hit) to finish.")]
+    [SerializeField] int runsToWin = 3;
 
     private Vector3 startPosition;
     private string key;
     private bool isDashing;
+    private bool solved;
+    private int runsCompleted;
+    private GameDirector director;
 
     void Start()
     {
         FindFirstObjectByType<CloseButton>().SetButton(-205f, -30f);
+        director = FindFirstObjectByType<GameDirector>();
         obstacles = new List<GameObject>();
         startPosition = player.anchoredPosition;
         // Make the Key that is being solved for
@@ -38,9 +45,10 @@ public class Blackbox : MonoBehaviour
             MakeObstacles(-154 + (75 * i));
         }
     }
-    
+
     void Update()
     {
+        if (solved) return;
         if (viewSwitcher.GetCharge() <= 0)
         {
             ExitPuzzle();
@@ -51,6 +59,7 @@ public class Blackbox : MonoBehaviour
             if(IsOverlapping(player.GetComponent<RectTransform>(), obstacle.GetComponent<RectTransform>()))
             {
                 ResetGame();
+                break;
             }
         }
         MovePlayer();
@@ -144,7 +153,8 @@ public class Blackbox : MonoBehaviour
             player.position = pos;
         }
         WrapPlayerVertically();
-        if (Mouse.current.rightButton.wasPressedThisFrame && !isDashing)
+        bool messageUp = director != null && director.IsShowingMessage;
+        if (Mouse.current.leftButton.wasPressedThisFrame && !isDashing && !messageUp)
         {
             Vector2 targetPosition = player.anchoredPosition;
             targetPosition.x += 75;
@@ -187,9 +197,8 @@ public class Blackbox : MonoBehaviour
     {
         isDashing = true;
         float elapsed = 0f;
-        while(elapsed < time)
+        while (elapsed < time)
         {
-
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / time);
             player.anchoredPosition = Vector2.Lerp(startPosition, targetPosition, t);
@@ -197,21 +206,53 @@ public class Blackbox : MonoBehaviour
         }
         player.anchoredPosition = targetPosition;
         textScrambler.SetLevel(textScrambler.level + 1);
-        if (textScrambler.level == 5)
-        {
-            SolveBlackBox();
-        }
         isDashing = false;
+
+        // Level 5 = made it to the end without getting hit (same as the original win check)
+        if (textScrambler.level >= 5)
+        {
+            ReachedEnd();
+        }
     }
 
+    void ReachedEnd()
+    {
+        runsCompleted++;
+        Debug.Log($"Blackbox: reached the end {runsCompleted}/{runsToWin}");
+
+        if (runsCompleted >= runsToWin)
+        {
+            SolveBlackBox();
+            return;
+        }
+
+        // Respawn for the next run (no charge lost)
+        player.anchoredPosition = (Vector2)startPosition;
+        textScrambler.level = 1;
+        textScrambler.Scramble(key);
+    }
+
+    // Closes out the puzzle the same way GPS does
     void SolveBlackBox()
     {
         Debug.Log("You Win!");
+        solved = true;
+        StopAllCoroutines();
+
+        MechanicUnlock unlock = FindFirstObjectByType<MechanicUnlock>();
+        if (unlock != null) unlock.CheckUnlocks();
+
+        CloseButton closeButton = FindFirstObjectByType<CloseButton>();
+        UnityEngine.UI.Button button = closeButton != null
+            ? closeButton.GetComponentInChildren<UnityEngine.UI.Button>(true) : null;
+
+        FindFirstObjectByType<PuzzleObject>().PuzzleFinished();
+        if (button != null) button.onClick.Invoke();
     }
 
     void ExitPuzzle()
     {
-        
+
         StopAllCoroutines();
         isDashing = false;
 

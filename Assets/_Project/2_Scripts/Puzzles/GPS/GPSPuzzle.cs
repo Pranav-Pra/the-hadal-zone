@@ -151,8 +151,11 @@ public class GPSPuzzle : MonoBehaviour
         MechanicUnlock unlock = FindFirstObjectByType<MechanicUnlock>();
         if (unlock != null) unlock.CheckUnlocks();
 
-        //FindFirstObjectByType<PuzzleObject>().PuzzleFinished();
-        StartCoroutine(CloseAfterDelay());
+        CloseButton closeButton = FindFirstObjectByType<CloseButton>();
+        Button button = closeButton != null ? closeButton.GetComponentInChildren<Button>(true) : null;
+
+        FindFirstObjectByType<PuzzleObject>().PuzzleFinished();
+        if (button != null) button.onClick.Invoke(); 
     }
 
     private IEnumerator CloseAfterDelay()

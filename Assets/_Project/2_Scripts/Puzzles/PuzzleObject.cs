@@ -20,10 +20,17 @@ public class PuzzleObject : MonoBehaviour
     [Tooltip("How many puzzles before the object is removed for good.")]
     [SerializeField] int totalPuzzles = 3;
 
+    [Header("Transmissions")]
+    [SerializeField] GameDirector director;
+
     int puzzlesFinished;
     public int PuzzlesFinished => puzzlesFinished;
 
-    void Start() => ShowStageSprite();
+    void Start()
+    {
+        if (!director) director = FindFirstObjectByType<GameDirector>();
+        ShowStageSprite();
+    }
 
     void Update()
     {
@@ -47,6 +54,7 @@ public class PuzzleObject : MonoBehaviour
                             if (stagePuzzleUIs[s] != null)
                                 stagePuzzleUIs[s].SetActive(s == current);
                         }
+                        if (director) director.OnPuzzleOpened(current);
                     }
                 }
             }
@@ -59,6 +67,8 @@ public class PuzzleObject : MonoBehaviour
         // NEW: close the puzzle that was just finished
         int done = Mathf.Min(puzzlesFinished, stagePuzzleUIs.Length - 1);
         if (stagePuzzleUIs[done] != null) stagePuzzleUIs[done].SetActive(false);
+
+        if (director) director.OnPuzzleCompleted(puzzlesFinished);   // 0 = Sonar just finished
 
         puzzlesFinished++;
         ShowStageSprite();

@@ -29,6 +29,7 @@ public class QTEController : MonoBehaviour
     private Vector3 lockedCamPos;
     private Quaternion lockedCamRot;
     private int misses;
+    public event System.Action<ChargeSource> OnStrikeOut;
     
     void Awake()
     {
@@ -156,9 +157,11 @@ public class QTEController : MonoBehaviour
 
     private void StrikeOut()
     {
+        ChargeSource failed = target;
         target.StartCooldown();
         target.SetFrozen(false);
         target = null;
         drainBar.Fail();
+        OnStrikeOut?.Invoke(failed);
     }
 }
