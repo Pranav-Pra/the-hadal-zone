@@ -1,9 +1,8 @@
 using UnityEngine;
 using System.Collections;
 using TMPro;
-using UnityEditor.SceneManagement;
 using UnityEngine.UI;
-using System.Resources;
+
 
 public class GPSPuzzle : MonoBehaviour
 {
@@ -19,6 +18,7 @@ public class GPSPuzzle : MonoBehaviour
     private float lockedTimer;
     private int lockedCount;
     private float[] couplingOffsets;
+    private bool[] satelliteAligned;
 
     [Header("Satelite References")]
     [SerializeField] Satelite[] satelites;
@@ -33,14 +33,29 @@ public class GPSPuzzle : MonoBehaviour
     [SerializeField] TextMeshProUGUI searchText;
     [SerializeField] bool showLockCount = true;
 
+    [Header("Audio")]
+    [SerializeField] AudioSource audioSource;
+    [SerializeField] AudioClip alignedClip;
+
     [Header("Game Manager References")]
     [SerializeField] PuzzleCompletion puzzleComplete;
+    [SerializeField] ViewSwitcher viewSwitcher;
 
     void Start()
     {
-        puzzleActive = true;
-        couplingOffsets = new float[satelites.Length];
+        FindFirstObjectByType<CloseButton>().SetButton(-230f, -55f);
         MakePoint();
+    }
+
+    void OnEnable()
+    {
+        StopAllCoroutines();
+        puzzleActive = true;
+        lockedTimer = 0f;
+        lockedCount = 0;
+        couplingOffsets = new float[satelites.Length];
+        satelliteAligned = new bool[satelites.Length];
+        foreach (Satelite s in satelites) s.SetInteractable(true);
         StartCoroutine(SearchText());
     }
 
@@ -48,13 +63,29 @@ public class GPSPuzzle : MonoBehaviour
     {
         if (!puzzleActive) return;
 
+        if (viewSwitcher.GetCharge() <= 0)
+        {
+            ExitPuzzle();
+            return;
+        }
+
         ApplyCouplings();
 
         lockedCount = 0;
-        foreach (Satelite s in satelites)
+        for (int i = 0; i < satelites.Length; i++)
         {
+            Satelite s = satelites[i];
             s.Refresh(robot.position);
-            if (s.IsLocked) lockedCount++;
+            if (s.IsLocked)
+            {
+                lockedCount++;
+                if (!satelliteAligned[i] && alignedClip != null)
+                {
+                    if (audioSource != null) audioSource.PlayOneShot(alignedClip);
+                    else AudioSource.PlayClipAtPoint(alignedClip, s.transform.position);
+                }
+            }
+            satelliteAligned[i] = s.IsLocked;
         }
 
         if (satelites.Length > 0 && lockedCount == satelites.Length)
@@ -120,6 +151,29 @@ public class GPSPuzzle : MonoBehaviour
         MechanicUnlock unlock = FindFirstObjectByType<MechanicUnlock>();
         if (unlock != null) unlock.CheckUnlocks();
 
-        FindFirstObjectByType<PuzzleObject>().PuzzleFinished();
+        //FindFirstObjectByType<PuzzleObject>().PuzzleFinished();
+        StartCoroutine(CloseAfterDelay());
+    }
+
+    private IEnumerator CloseAfterDelay()
+    {
+        yield return new WaitForSeconds(2f);
+        CloseButton closeButton = FindFirstObjectByType<CloseButton>();
+        if (closeButton == null) yield break;
+
+        Button button = closeButton.GetComponentInChildren<Button>(true);
+        if (button != null) button.onClick.Invoke();
+    }
+
+    void ExitPuzzle()
+    {
+        puzzleActive = false; 
+        StopAllCoroutines();
+        lockedTimer = 0f;
+
+        CloseButton closeButton = FindFirstObjectByType<CloseButton>();
+        if (closeButton == null) return;
+        Button button = closeButton.GetComponentInChildren<Button>(true);
+        if (button != null) button.onClick.Invoke();
     }
 }
