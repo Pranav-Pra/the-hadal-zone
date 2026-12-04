@@ -107,7 +107,7 @@ public class GameDirector : MonoBehaviour
                 Show("OKAY", "ALIGN ALL THE SATELLITES BY ADJUSTING THE SLIDERS BELOW. ALL SATELLITES MUST TURN GREEN.");
                 break;
             case 2:
-                Show("OKAY", "CLICK TO MOVE FORWARD, PRESS E TO MOVE DOWN.");
+                Show("OKAY", "CLICK TO MOVE FORWARD, PRESS Q TO MOVE UP, PRESS E TO MOVE DOWN.");
                 break;
         }
     }
