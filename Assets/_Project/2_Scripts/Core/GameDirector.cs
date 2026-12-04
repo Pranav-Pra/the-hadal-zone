@@ -59,7 +59,7 @@ public class GameDirector : MonoBehaviour
             "REBOOTING...SUCCESS.",
             "STATUS CHECK... MISSING PARTS (0/3).",
             "SIPHON ENOUGH CHARGE TO EXPLORE SEAFLOOR.",
-            "OBJECTIVE: FIND FIRST MISSING PART.");
+            "OBJECTIVE: FIND FIRST MISSING PART AND CLICK.");
     }
 
     // NEW: turning this object off kills its coroutines in the middle of a message.
@@ -101,7 +101,7 @@ public class GameDirector : MonoBehaviour
         switch (stage)
         {
             case 0:
-                Show("OKAY", "CLICK THE AREAS WHERE PINGS APPEAR.");
+                Show("OKAY", "CLICK THE AREAS ON THE SONAR WHERE PINGS APPEAR AFTER THEY DISAPPEAR.");
                 break;
             case 1:
                 Show("OKAY", "ALIGN ALL THE SATELLITES BY ADJUSTING THE SLIDERS BELOW. ALL SATELLITES MUST TURN GREEN.");

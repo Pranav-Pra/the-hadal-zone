@@ -232,7 +232,9 @@ public class SandSiteSpawner : MonoBehaviour
 
         // NEW: at the blackbox coordinates the same button says Place instead of Detect
         bool inPlaceZone = InPlaceZone;
+        if (inPlaceZone) landmineTarget.Reveal();   // landmine rises out of the sand when you arrive
         SetPlaceLabel(inPlaceZone);
+
 
         // CHANGED: moved above the puzzleObject check, because the puzzle object is gone by the end.
         // Button shows anywhere inside a circle that hasn't been dug up yet, or in the place zone.

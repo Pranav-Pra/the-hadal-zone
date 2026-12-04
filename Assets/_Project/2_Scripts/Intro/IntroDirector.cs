@@ -168,16 +168,13 @@ public class IntroDirector : MonoBehaviour
         viewClicked = false;
         viewButton.interactable = true;
         viewArrow.SetActive(true);
-        yield return box.Type("CLICK <b>BUTTON BELOW TRAVERSE</b> TO MOVE.", 0f);
+        yield return box.Type("CLICK <b>BUTTON</b> TO MOVE.", 0f);
         yield return new WaitUntil(() => viewClicked);
         viewArrow.SetActive(false);
         viewButton.interactable = false;          // can't switch back until told to
 
         yield return box.Type("USE ARROW KEYS OR <b>WASD</b> TO ROTATE AND MOVE. \n \n COORDINATE VALUES SHOULD CHANGE.", 0f);
         yield return new WaitUntil(MovementKeyPressed);
-        yield return box.Type("SONAR ON BOTTOM RIGHT DISPLAYS CHARGE HOTSPOTS ON SEAFLOOR.");
-        yield return box.Type("DETECTOR ON BOTTOM DETECTS SEAFLOOR ACTIVITY.");
-        yield return box.Type("CLICK DETECT TO REVEAL WHAT IS BELOW THE SEAFLOOR");
         yield return box.WaitForButton("NEXT");
         yield return box.Type("TRAVERSAL TIME IS LIMITED BY CHARGE.\n" +  "\nCHARGE DROPS OVER TIME. AT 0, RECALL IS FORCED.");
 
@@ -185,7 +182,7 @@ public class IntroDirector : MonoBehaviour
         viewClicked = false;
         viewButton.interactable = true;
         viewArrow.SetActive(true);
-        yield return box.Type("TESTING RECALL. CLICK ON <b>BUTTON BELOW RECALL</b> TO RETURN TO ORIGINAL COORDINATES.", 0f);
+        yield return box.Type("TESTING RECALL. CLICK <b>BUTTON</b> TO RETURN TO ORIGINAL COORDINATES.", 0f);
         yield return new WaitUntil(() => viewClicked);
         viewArrow.SetActive(false);
         viewButton.interactable = false;
